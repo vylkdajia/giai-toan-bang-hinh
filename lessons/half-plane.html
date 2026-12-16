@@ -1,0 +1,121 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Giải Toán bằng hình</title>
+<style>
+:root{color-scheme:dark;--bg:#10131d;--panel:#191e2d;--edge:#354058;--white:#f5f3ed;--muted:#bec8da;--mint:#78efd0;--orange:#ffcf8f;--red:#ffada5}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0%,#282842 0%,transparent 56%),var(--bg);color:var(--white);font:1rem/1.5 system-ui,sans-serif}main{width:min(980px,100% - 28px);margin:auto;padding:26px 0 35px}header p{margin:0;color:var(--muted)}.tag{font-size:.875rem;font-weight:750;letter-spacing:.09em;color:var(--mint);text-transform:uppercase}h1{font-size:clamp(2.25rem,7vw,4.5rem);letter-spacing:-.055em;line-height:1;margin:.13em 0 .22em}h2{margin:0 0 .55em;line-height:1.22;font-size:1.3rem}.flow{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;padding:0;margin:21px 0 12px;list-style:none;font-size:.875rem}.flow li{border-top:3px solid var(--edge);color:var(--muted);padding-top:6px}.flow li[aria-current]{color:var(--mint);border-color:var(--mint);font-weight:750}.layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:12px;align-items:start}.graph,.controls{background:var(--panel);border:1px solid var(--edge);border-radius:20px;padding:clamp(11px,2vw,20px)}.eq{text-align:center;font-weight:800;font-size:clamp(1.75rem,5vw,2.7rem);margin:0 0 4px}svg{width:100%;height:auto;display:block;max-height:390px}.legend{font-size:.9rem;color:var(--muted);margin:6px 0 0}.count{font-size:.875rem;color:var(--mint);margin:0 0 5px;font-weight:700}.choices{display:grid;gap:8px}.choices button{text-align:left}.choices button,.actions button,.test button,.primary{border:1px solid var(--edge);background:#232c41;color:var(--white);border-radius:10px;padding:8px 12px;min-height:44px;cursor:pointer;font:inherit}.primary{background:var(--mint);color:#0d2020;font-weight:750}.choices button:hover,.actions button:hover,.test button:hover{border-color:var(--mint)}button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--mint);outline-offset:3px}.feedback{color:var(--red);min-height:1.4em;margin:.55em 0;font-weight:650}.actions,.test{display:flex;flex-wrap:wrap;gap:6px}.actions{margin-top:12px}.actions button{font-size:.9rem}.hint{color:var(--muted);margin:.65em 0}.success{color:var(--mint)}details{border-top:1px solid var(--edge);padding-top:10px;margin-top:12px}summary{cursor:pointer;color:var(--orange)}label{display:block;margin:0 0 8px}input{display:block;min-height:44px;width:7em;border:1px solid var(--edge);border-radius:8px;padding:5px 8px;margin-top:4px;background:#101521;color:var(--white);font:inherit}.shade{animation:wash .75s ease-out both}.boundary{animation:draw .4s ease-out both}.probe{animation:pop .28s ease-out both;transform-box:fill-box;transform-origin:center}@keyframes wash{from{opacity:0}to{opacity:1}}@keyframes draw{from{opacity:0}to{opacity:1}}@keyframes pop{from{transform:scale(.3)}to{transform:scale(1)}}@media(max-width:680px){.layout{grid-template-columns:1fr}svg{max-height:265px}.flow{font-size:.79rem}}@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+.catalog{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:18px 0}.catalog button{cursor:pointer;font:inherit;min-height:44px;border:1px solid var(--edge);background:#232c41;color:var(--white);border-radius:10px;padding:7px 10px}.catalog button[aria-current],.choices button[aria-pressed=true]{border-color:var(--mint);color:var(--mint)}.outcome{padding:10px 12px;border-radius:10px;margin-top:12px;border:1px solid var(--edge);background:#121827}.outcome p{margin:3px 0}.outcome.good strong{color:var(--mint)}.outcome.bad strong{color:var(--red)}.compare,.notebook ul{padding-left:1.2em}.compare li,.notebook li{margin-bottom:.6em}.flow{grid-template-columns:repeat(4,1fr)}
+</style></head><body><main><header><a style="color:var(--mint);display:inline-block;padding:10px 0" href="../index.html">← Về thư viện</a><div class="tag">Phòng thí nghiệm Toán · Toán 10</div><h1 id="lesson-title">Bất phương trình hai ẩn</h1><p>Thử từng cách và xem vì sao cách đó hiệu quả.</p></header>
+<nav class="catalog" id="catalog" aria-label="Danh sách bài toán"></nav><ol class="flow" aria-label="Các bước"><li>Dựng biên</li><li>Chọn điểm thử</li><li>Chọn phía</li><li>Xét dấu bằng</li></ol>
+<div class="layout"><section class="graph" aria-label="Đồ thị"><p class="eq" id="eq"></p><svg id="svg" viewBox="0 0 380 356" role="img" aria-label="Mặt phẳng tọa độ"></svg><p class="legend" id="legend"></p></section><section class="controls" id="controls" aria-label="Bài tương tác"></section></div>
+</main><script src="../assets/catalog.js"></script><script>
+'use strict';
+const D=[
+{a:1,b:1,c:4,op:'≤',p:[[0,0],[4,4],[2,2]],cheap:[[0,4],[4,0]],extra:[[1,3],[2,2]],wrong:[[0,2],[2,0]],bad:'Cả hai điểm ấy cho tổng bằng 2, không phải 4.'},
+{a:2,b:1,c:4,op:'>',p:[[0,0],[3,3],[1,2]],cheap:[[0,4],[2,0]],extra:[[1,2],[3,-2]],wrong:[[0,4],[4,0]],bad:'Tại (4; 0), vế trái bằng 8, không phải 4.'},
+{a:1,b:-2,c:0,op:'≥',p:[[0,0],[2,0],[0,2]],cheap:[[0,0],[2,1]],extra:[[4,2],[6,3]],wrong:[[0,0],[0,0]],bad:'Hai giao điểm với trục trùng nhau ở gốc O. Một điểm không đủ xác định đường thẳng.'}
+];
+const ids=['biên','điểm thử','phía cần tô','dấu bằng'];
+const cues=['Thay tọa độ của hai điểm phân biệt vào phương trình đường biên.','Chọn một điểm không nằm trên đường biên; ưu tiên số dễ tính.','Thay điểm thử vào bất phương trình. Đúng thì tô phía chứa điểm; sai thì tô phía kia.','Kiểm tra dấu bằng: ≤ hoặc ≥ thì lấy biên; < hoặc > thì bỏ biên.'];
+const get=id=>document.getElementById(id),all=s=>document.querySelectorAll(s),lhs=(d,[x,y])=>d.a*x+d.b*y;
+const fits=(d,p)=>d.op==='>'?lhs(d,p)>d.c:d.op==='≥'?lhs(d,p)>=d.c:lhs(d,p)<=d.c;
+const inc=d=>d.op!=='>';
+const expr=d=>(d.a===1?'x':d.a+'x')+(d.b<0?' − 2y':' + y');
+const eq=d=>expr(d)+' '+d.op+' '+d.c;
+const xy=p=>'('+p.join('; ')+')';
+const formula=(d,[x,y])=>(d.a===1?String(x):d.a+' × ('+x+')')+(d.b<0?' − 2 × (':' + (')+y+')';
+const key='toan-truc-quan-so-tay-v1';
+let logs={};let saved=true;try{logs=JSON.parse(localStorage.getItem(key)||'{}')||{};if(typeof logs!=='object'||Array.isArray(logs))logs={}}catch{saved=false}
+const initial=PROBLEMS.find(p=>p.lesson==='half-plane'&&p.id===new URLSearchParams(location.search).get('bai'));
+let q=initial?.variant??0,step=0,route=[],choice=null,visited=[],compare=false,switched=false,doneLine=false,probe=null;
+const data=()=>D[q], tested=()=>route[1]===undefined?null:data().p[route[1]];
+function options(){
+ const d=data(), pair=p=>p.map(xy).join(' và ');
+ if(step===0)return [
+ {name:(q===2?'Chọn hai điểm nhỏ, phân biệt: ':'Dùng hai giao điểm với trục: ')+pair(d.cheap),ok:true,tag:'Ít phép tính hơn ở bài này',why:q===2?'Dùng O rồi chọn y = 1 thì x = 2. Hai điểm phân biệt cho cùng một đường biên.':'Đặt lần lượt x = 0 và y = 0. Mỗi lần còn một ẩn, dễ tính nhẩm.',line:d.cheap},
+ {name:'Thay tọa độ hai điểm khác: '+pair(d.extra),ok:true,tag:'Đúng, nhưng cần kiểm thêm',why:q===2?'Cả hai điểm đều cho x − 2y = 0. Cách này vẫn đúng, nhưng số lớn hơn lúc thay tọa độ.':'Cả hai điểm đều thỏa phương trình đường biên. Cách này dùng được, nhưng phải thay cả x và y để kiểm.',line:d.extra},
+ {name:'Dựng biên từ '+pair(d.wrong),ok:false,tag:'Không đủ điều kiện',why:d.bad,line:d.wrong}
+ ];
+ if(step===1)return d.p.map((p,i)=>{const v=lhs(d,p),edge=v===d.c,fast=!edge&&i===(q===2?1:0);return {name:'Thử P'+xy(p),ok:!edge,tag:edge?'Không phân biệt được hai phía':fast?'Dễ tính nhất ở bài này':'Hợp lệ, nhưng tính dài hơn',why:edge?formula(d,p)+' = '+d.c+'. Điểm nằm ngay trên đường biên nên chưa giúp chọn phía.':'Tại P, '+expr(d)+' = '+formula(d,p)+' = '+v+'. Giờ em có thể so sánh '+v+' với '+d.c+' theo dấu '+d.op+'.',point:p}});
+ if(step===2){const p=tested(),inside=fits(d,p);return [true,false].map(c=>({name:(c?'Tô phía chứa ':'Tô phía không chứa ')+'P'+xy(p),ok:c===inside,tag:c===inside?'Khớp kết quả của điểm thử':'Tô nhầm phía',why:'Tại P, '+lhs(d,p)+' '+d.op+' '+d.c+' là '+(inside?'đúng':'sai')+'. '+(inside?'Phía chứa P mới thỏa.':'P không thỏa, nên phải lấy phía đối diện.'),shade:c===inside?'good':'bad'}))}
+ return [true,false].map(c=>({name:c?'Lấy đường biên, vẽ nét liền':'Không lấy đường biên, vẽ nét đứt',ok:c===inc(d),tag:c===inc(d)?'Đúng với dấu đề bài':'Đường biên không khớp dấu',why:'Trên biên, '+expr(d)+' = '+d.c+'. Dấu '+d.op+(inc(d)?' có nhận dấu bằng, nên các điểm trên biên cũng là nghiệm.':' không nhận dấu bằng, nên các điểm trên biên không phải nghiệm.'),solid:c}));
+}
+function record(o){
+ let v=logs[step];
+ if(!o.ok){if(!v)v=logs[step]={miss:[],fixed:[]};if(!v.miss.includes(q))v.miss.push(q)}
+ if(o.ok&&v&&v.miss.some(i=>i!==q)&&!v.miss.includes(q)&&!v.fixed.includes(q))v.fixed.push(q);
+ try{localStorage.setItem(key,JSON.stringify(logs))}catch{saved=false}
+}
+const X=x=>125+x*37,Y=y=>250-y*37,ln=(x,y,u,v,a)=>'<line x1="'+x+'" y1="'+y+'" x2="'+u+'" y2="'+v+'" '+a+'/>',txt=(x,y,s,a='')=>'<text x="'+x+'" y="'+y+'" '+a+'>'+s+'</text>';
+function poly(d,reverse){
+ const pts=[[-2,-2],[6,-2],[6,6],[-2,6]],out=[];
+ const f=p=>(lhs(d,p)-d.c)*(d.op==='≤'?1:-1)*(reverse?-1:1);
+ for(let i=0;i<4;i++){const a=pts[i],b=pts[(i+1)%4],v=f(a),w=f(b);if(v<=0)out.push(a);if(v*w<0){const t=v/(v-w);out.push([a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])])}}
+ return out.map(p=>X(p[0])+','+Y(p[1])).join(' ');
+}
+function mark(p,k,color){return '<g class="probe"><circle cx="'+X(p[0])+'" cy="'+Y(p[1])+'" r="6" fill="'+color+'" stroke="#101521" stroke-width="2"/>'+txt(X(p[0])+8,Y(p[1])-8,k,'fill="'+color+'" font-weight="bold"')+'</g>'}
+function line(p,color,dashed){
+ const [a,b]=p,dx=b[0]-a[0],dy=b[1]-a[1];
+ if(!dx&&!dy)return '';
+ return ln(X(a[0]-20*dx),Y(a[1]-20*dy),X(b[0]+20*dx),Y(b[1]+20*dy),'class="boundary" clip-path="url(#grid)" stroke="'+color+'" stroke-width="3" '+(dashed?'stroke-dasharray="7 5"':''));
+}
+function paint(){
+ const d=data(),o=choice===null||step===4?null:options()[choice],sh=step===4||step===3?'good':o?.shade;
+ let s='<defs><clipPath id="grid"><rect x="51" y="28" width="296" height="296"/></clipPath></defs><rect x="51" y="28" width="296" height="296" rx="5" fill="#121827" stroke="#354058"/>';
+ if(sh)s+='<polygon '+(!doneLine?'class="shade" ':'')+'points="'+poly(d,sh==='bad')+'" fill="'+(sh==='bad'?'#ffada5':'#78efd0')+'" fill-opacity=".28"/>';
+ for(let i=-2;i<=6;i++){const a='stroke="'+(i===0?'#a2b1cb':'#39445a')+'" stroke-width="'+(i===0?1.6:.8)+'"';s+=ln(X(i),Y(-2),X(i),Y(6),a)+ln(X(-2),Y(i),X(6),Y(i),a);if(i!==0)s+=txt(X(i),Y(0)+16,i,'fill="#bec8da" text-anchor="middle" font-size="12"')+txt(X(0)-7,Y(i)+4,i,'fill="#bec8da" text-anchor="end" font-size="12"')}
+ s+=txt(355,Y(0)+4,'x','fill="#f5f3ed"')+txt(X(0)-4,20,'y','fill="#f5f3ed"');
+ const p=step===0?o?.line:(route[0]===1?d.extra:d.cheap);
+ const color=step===0&&o&&!o.ok?'#ffada5':'#ffcf8f';
+ if(p){s+=line(p,color,step===4?!inc(d):step===3&&o?!o.solid:true);s+=mark(p[0],'A',color);if(xy(p[0])!==xy(p[1]))s+=mark(p[1],'B',color)}
+ const t=step===4?probe:step===1?o?.point:step>=2?tested():null;
+ if(t)s+=mark(t,'P',step===4?(fits(d,t)?'#78efd0':'#ffada5'):'#e6ceff');
+ get('svg').innerHTML=s;get('legend').textContent=step===4?'Thử chạm vào lưới để kiểm tra điểm khác.':sh==='bad'?'Đỏ: nửa mặt phẳng mà lựa chọn này sẽ tô.':step===3?'Bây giờ hãy kiểm tra riêng đường biên.':step===0?'Đồ thị thay đổi theo cách dựng đường biên em chọn.':'Đường màu cam là biên; P là điểm thử.';
+}
+function notes(){
+ const rows=ids.map((s,i)=>{
+  const v=logs[i];if(!v)return '';
+  return '<li><strong>'+s+'</strong>: '+(v.fixed.length?'Đã chọn đúng bước này ở bài khác; hãy thử tự giải mà không nhìn lựa chọn.':'Nên thử lại bước này ở một bài khác.')+'<br><span class="hint">'+cues[i]+'</span></li>';
+ }).join('');
+ return rows?'<details class="notebook"><summary>Chỗ em từng vướng</summary><ul>'+rows+'</ul><p class="hint">'+(saved?'Chỉ lưu trên trình duyệt này.':'Chỉ giữ trong lần mở này.')+'</p></details>':'';
+}
+const item=(id,text)=>'<button type="button" id="'+id+'">'+text+'</button>';
+function draw(focus=false){
+ const d=data();
+ const lesson=PROBLEMS.find(p=>p.lesson==='half-plane'&&p.variant===q);
+ get('lesson-title').textContent=lesson.title;
+ document.title=lesson.title+' · Giải Toán bằng hình';
+ get('eq').textContent=eq(d);
+ all('.flow li').forEach((x,i)=>i===step?x.setAttribute('aria-current','step'):x.removeAttribute('aria-current'));
+ get('catalog').innerHTML=D.map((v,i)=>'<button type="button" data-problem="'+i+'"'+(i===q?' aria-current="true"':'')+'>'+eq(v)+'</button>').join('');
+ all('[data-problem]').forEach(e=>e.onclick=()=>reset(Number(e.dataset.problem)));
+ const titles=['Dựng biên bằng cách nào?','Dùng điểm nào để thử?','Tô phía nào?','Có lấy các điểm trên biên không?','Tự kiểm bằng một điểm mới'];
+ const prompts=['Tìm hai điểm phân biệt thỏa '+expr(d)+' = '+d.c+'.','Chọn một điểm để phân biệt hai nửa mặt phẳng.',step===2?'Điểm thử là P'+xy(tested())+'. Thay tọa độ rồi tự quyết định.':'','Xét trường hợp vế trái bằng '+d.c+'.','Đoán trước rồi chọn điểm để kiểm tra.'];
+ let body='<p class="count">'+(step===4?'Đã tìm được miền nghiệm':'Bước '+(step+1)+' / 4')+'</p><h2 id="title" tabindex="-1">'+titles[step]+'</h2><p>'+prompts[step]+'</p>';
+ if(step<4){const os=options(),o=choice===null?null:os[choice];
+   body+='<div class="choices">'+os.map((a,i)=>'<button type="button" data-choice="'+i+'" aria-pressed="'+(i===choice)+'">'+a.name+'</button>').join('')+'</div>';
+   if(o){body+='<section class="outcome '+(o.ok?'good':'bad')+'" aria-live="polite"><strong>'+o.tag+'</strong><p>'+o.why+'</p></section><div class="actions">'+item('retry','Thử phương án khác')+(o.ok?item('next','Sang bước tiếp'):'')+item('compare',compare?'Ẩn so sánh':'So sánh phương án')+'</div>';
+   if(compare)body+='<ul class="compare">'+os.map(a=>'<li><b>'+a.name+'</b><br>'+a.tag+'. '+a.why+'</li>').join('')+'</ul>';
+   }else if(visited.length)body+='<p class="hint">Đã thử '+visited.length+'/'+os.length+' phương án ở bước này.</p>';
+ }else{
+   body+='<div class="test">'+d.p.map((p,i)=>'<button type="button" data-probe="'+i+'">'+xy(p)+'</button>').join('')+'</div><p id="observation" aria-live="polite"></p><p class="hint">Không nhìn lại, thử nói: Tại sao điểm này thuộc hoặc không thuộc miền nghiệm?</p><div class="actions">'+item('similar','Luyện bài tương tự')+'</div>';
+ }
+ if(step>0)body+='<div class="actions">'+item('back','Quay lại bước trước')+'</div>';
+ body+=notes();get('controls').innerHTML=body;
+ all('[data-choice]').forEach(e=>e.onclick=()=>select(Number(e.dataset.choice)));
+ all('[data-probe]').forEach(e=>e.onclick=()=>look(d.p[Number(e.dataset.probe)]));
+ const bind=(id,fn)=>{const el=get(id);if(el)el.onclick=fn};
+ bind('next',next);bind('back',back);bind('retry',retry);
+ bind('compare',()=>{compare=!compare;draw();get('compare')?.focus()});
+ bind('similar',()=>reset((q+1)%D.length));
+ paint();if(step===4)observe();if(focus)get('title').focus();
+}
+function select(i){if(step===4)return;const o=options()[i];if(!o)return;choice=i;compare=false;if(!visited.includes(i))visited.push(i);record(o);draw();get('retry')?.focus()}
+function retry(){choice=null;compare=false;draw(true)}
+function next(){if(step>=4||choice===null||!options()[choice].ok)return;route[step]=choice;step++;choice=null;visited=[];compare=false;doneLine=false;probe=null;draw(true)}
+function back(){if(!step)return;step--;route.length=step;choice=null;visited=[];compare=false;doneLine=false;probe=null;draw(true)}
+function reset(i){if(!D[i])return;q=i;
+ const entry=PROBLEMS.find(p=>p.lesson==='half-plane'&&p.variant===i);
+ if(entry&&location.protocol!=='file:')history.replaceState(null,'','?bai='+encodeURIComponent(entry.id));step=0;route=[];choice=null;visited=[];compare=false;doneLine=false;probe=null;draw(true)}
+function observe(){const d=data(),p=probe;get('observation').textContent=p?'P'+xy(p)+': '+formula(d,p)+' = '+lhs(d,p)+'. '+(fits(d,p)?'Thuộc miền nghiệm.':'Không thuộc miền nghiệm.'):'Chưa chọn điểm.'}
+function look(p){if(step!==4)return;probe=p;doneLine=true;paint();observe()}
+get('svg').addEventListener('click',e=>{if(step!==4)return;const svg=get('svg'),m=svg.getScreenCTM();if(!m)return;const a=svg.createSVGPoint();a.x=e.clientX;a.y=e.clientY;const v=a.matrixTransform(m.inverse()),x=(v.x-X(0))/37,y=(Y(0)-v.y)/37;if(x>=-2&&x<=6&&y>=-2&&y<=6)look([Math.round(x),Math.round(y)])});
+draw();
+</script></body></html>

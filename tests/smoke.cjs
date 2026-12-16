@@ -1,0 +1,93 @@
+const assert=require('node:assert/strict'), fs=require('node:fs'), path=require('node:path'), vm=require('node:vm'), {pathToFileURL}=require('node:url');
+const root=path.join(__dirname,'..'), index=pathToFileURL(path.join(root,'index.html')).href;
+const model=vm.runInNewContext(fs.readFileSync(path.join(root,'assets/catalog.js'),'utf8')+'\n;({TOPICS,PROBLEMS,LESSON_FILES})');
+assert.equal(new Set(model.TOPICS.map(x=>x.id)).size,model.TOPICS.length);
+assert.equal(new Set(model.PROBLEMS.map(x=>x.id)).size,model.PROBLEMS.length);
+const halfFile=fs.readFileSync(path.join(root,'lessons/half-plane.html'),'utf8');
+const variants=vm.runInNewContext(halfFile.match(/const D=(\[[\s\S]*?\]);/)[1]);
+assert.equal(model.PROBLEMS.filter(x=>x.lesson==='half-plane').length,variants.length);
+for(const p of variants){
+  const v=([x,y])=>p.a*x+p.b*y;
+  for(const pair of [p.cheap,p.extra]){
+    assert.notDeepEqual(pair[0],pair[1]);
+    for(const pt of pair) assert.equal(v(pt),p.c);
+  }
+  assert.ok(p.p.some(point=>v(point)!==p.c));
+  assert.ok(JSON.stringify(p.wrong[0])===JSON.stringify(p.wrong[1]) || p.wrong.some(pt=>v(pt)!==p.c));
+}
+for(const p of model.PROBLEMS){
+  assert.match(p.id,/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+  assert.ok(model.TOPICS.some(x=>x.id===p.topic));
+  for(const key of ['title','math','summary','skill','level'])assert.ok(p[key]);
+  assert.ok(fs.existsSync(path.join(root,model.LESSON_FILES[p.lesson])));
+}
+const {chromium}=require('playwright');
+(async()=>{
+ const browser=await chromium.launch({executablePath:process.env.CHROMIUM_BIN||undefined,headless:true,args:['--no-sandbox']});
+ try{
+  const page=await browser.newPage({viewport:{width:1366,height:900}}); const errors=[],external=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  page.on('request',r=>{if(/^https?:/.test(r.url()))external.push(r.url())});
+  await page.goto(index);
+  assert.equal(await page.locator('.card').count(),4);
+  await page.locator('#query').fill('goc o');
+  assert.equal(await page.locator('.card').count(),1);
+  await page.locator('#topic').selectOption('ham-so');
+  assert.equal(await page.locator('.card').count(),0);
+  await page.getByRole('button',{name:'Xóa bộ lọc'}).click();
+  await page.locator('#level').selectOption('Vận dụng');
+  assert.equal(await page.locator('.card').count(),2);
+  await page.getByRole('link',{name:/Khi gốc O/}).click();
+  await page.getByRole('heading',{name:'Khi gốc O nằm trên biên',exact:true}).waitFor();
+  await page.getByRole('button',{name:/Dựng biên từ/}).click();
+  assert.equal(await page.locator('#next').count(),0);
+  await page.getByRole('button',{name:'So sánh phương án'}).click();
+  assert.equal(await page.locator('.compare li').count(),3);
+  await page.getByRole('button',{name:'Thử phương án khác'}).click();
+  await page.getByRole('button',{name:/Chọn hai điểm nhỏ/}).click();
+  await page.getByRole('button',{name:'Sang bước tiếp'}).click();
+  await page.getByRole('button',{name:'Thử P(0; 0)',exact:true}).click();
+  assert.equal(await page.locator('#next').count(),0);
+  await page.getByRole('button',{name:'Thử P(2; 0)',exact:true}).click();
+  await page.locator('#next').click();
+  await page.getByRole('button',{name:/Tô phía không chứa/}).click();
+  assert.ok(await page.locator('polygon.shade').count());
+  await page.getByRole('button',{name:/Tô phía chứa/}).click();
+  await page.locator('#next').click();
+  await page.getByRole('button',{name:/quay lại bước trước/i}).click();
+  await page.getByRole('heading',{name:'Tô phía nào?'}).waitFor();
+  await page.getByRole('link',{name:/Về thư viện/}).click();
+  assert.equal(await page.locator('.card').count(),2);
+  await page.getByRole('link',{name:/Tìm đáy của parabol/}).click();
+  await page.getByRole('button',{name:/Lấy 7/}).click();
+  assert.match(await page.locator('.feedback').innerText(),/Nhầm tung độ gốc/);
+  await page.getByRole('button',{name:'Thử phương án khác'}).click();
+  await page.getByRole('button',{name:/Viết lại thành/}).click();
+  await page.locator('#next').click();
+  await page.locator('#back').click();
+  await page.getByRole('button',{name:/hoành độ đỉnh/}).click();
+  await page.locator('#next').click();await page.locator('#next').click();
+  const x=page.getByRole('spinbutton',{name:'Hoành độ x'}), y=page.getByRole('spinbutton',{name:'Tung độ y'});
+  await x.fill('3');await y.fill('2');await page.getByRole('button',{name:'Kiểm tra',exact:true}).click();
+  assert.match(await page.locator('#verdict').innerText(),/Chưa đúng hoành độ/);
+  await x.fill('-3');await page.getByRole('button',{name:'Kiểm tra',exact:true}).click();
+  assert.match(await page.locator('#verdict').innerText(),/Đúng: \(−3; 2\)/);
+  assert.equal(await page.locator('#plot .point').count(),1);
+  const opened=[];
+  for(const p of model.PROBLEMS){
+   await page.goto(pathToFileURL(path.join(root,model.LESSON_FILES[p.lesson])).href+'?bai='+p.id);
+   assert.match(await page.title(),new RegExp(p.title.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')));
+   opened.push(page.url());
+  }
+  await page.setViewportSize({width:390,height:844});
+  await page.goto(index);
+  assert.ok(await page.locator('.card').count()>0);
+  for(const url of [index,...opened]){
+   await page.goto(url);
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),url+' has horizontal overflow');
+  }
+  if(process.env.SNAP){await page.goto(index);await page.screenshot({path:'/tmp/gtbh-mobile.png'});await page.setViewportSize({width:1366,height:900});await page.screenshot({path:'/tmp/gtbh-desktop.png'})}
+  assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
+  console.log('PASS: catalog, routes, filters, replay, visual feedback, unseen problem, local storage, mobile width, no external requests.');
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exit(1)});
