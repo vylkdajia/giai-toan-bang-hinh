@@ -1,0 +1,24 @@
+.intro { max-width: 62ch; margin: 18px 0 24px; color: var(--muted); }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.example { min-width: 0; display: grid; justify-items: center; align-content: start; gap: 10px; padding: 10px 5px; border: 1px solid var(--line); border-radius: 10px; background: #101826; }
+.tag { font-size: .8rem; font-weight: 720; }
+.frac { display: inline-grid; vertical-align: middle; text-align: center; line-height: 1.35; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.example .frac { font-size: clamp(.92rem, 2.5vw, 1.22rem); }
+.frac > span { padding: 2px 5px; }
+.frac > span:first-child { border-bottom: 2px solid currentColor; }
+.example .frac > span:first-child { border-radius: 4px 4px 0 0; background: #293950; }
+.factor { color: var(--mint); }
+.term { color: var(--amber); }
+#visual { min-height: 7.2rem; }
+.algebra-line { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; font-weight: 760; }
+.reveal { border-left: 3px solid var(--mint); padding: 2px 10px; margin-top: 12px; animation: algebra-reveal .32s ease-out both; }
+.reveal.wrong { border-color: #ffb4a9; }
+@keyframes algebra-reveal { from { opacity: .35; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+@media(prefers-reduced-motion:reduce){.reveal { animation:none; }}
+#transfer { display: block; }
+#transfer .transfer-fields { margin: 12px 0; }
+#transfer label { min-width: 0; }
+#actions { margin-top: 12px; }
+#actions .primary { background: var(--mint); color: #102520; font-weight: 760; }
+
+#feedback:empty { margin: 0; padding: 0; }
