@@ -2,7 +2,7 @@
 <style>
 :root{color-scheme:dark;--bg:#10131d;--panel:#191e2d;--edge:#354058;--white:#f5f3ed;--muted:#bec8da;--mint:#78efd0;--orange:#ffcf8f;--red:#ffada5}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0%,#282842 0%,transparent 56%),var(--bg);color:var(--white);font:1rem/1.5 system-ui,sans-serif}main{width:min(980px,100% - 28px);margin:auto;padding:26px 0 35px}header p{margin:0;color:var(--muted)}.tag{font-size:.875rem;font-weight:750;letter-spacing:.09em;color:var(--mint);text-transform:uppercase}h1{font-size:clamp(2.25rem,7vw,4.5rem);letter-spacing:-.055em;line-height:1;margin:.13em 0 .22em}h2{margin:0 0 .55em;line-height:1.22;font-size:1.3rem}.flow{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;padding:0;margin:21px 0 12px;list-style:none;font-size:.875rem}.flow li{border-top:3px solid var(--edge);color:var(--muted);padding-top:6px}.flow li[aria-current]{color:var(--mint);border-color:var(--mint);font-weight:750}.layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:12px;align-items:start}.graph,.controls{background:var(--panel);border:1px solid var(--edge);border-radius:20px;padding:clamp(11px,2vw,20px)}.eq{text-align:center;font-weight:800;font-size:clamp(1.75rem,5vw,2.7rem);margin:0 0 4px}svg{width:100%;height:auto;display:block;max-height:390px}.legend{font-size:.9rem;color:var(--muted);margin:6px 0 0}.count{font-size:.875rem;color:var(--mint);margin:0 0 5px;font-weight:700}.choices{display:grid;gap:8px}.choices button{text-align:left}.choices button,.actions button,.test button,.primary{border:1px solid var(--edge);background:#232c41;color:var(--white);border-radius:10px;padding:8px 12px;min-height:44px;cursor:pointer;font:inherit}.primary{background:var(--mint);color:#0d2020;font-weight:750}.choices button:hover,.actions button:hover,.test button:hover{border-color:var(--mint)}button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--mint);outline-offset:3px}.feedback{color:var(--red);min-height:1.4em;margin:.55em 0;font-weight:650}.actions,.test{display:flex;flex-wrap:wrap;gap:6px}.actions{margin-top:12px}.actions button{font-size:.9rem}.hint{color:var(--muted);margin:.65em 0}.success{color:var(--mint)}details{border-top:1px solid var(--edge);padding-top:10px;margin-top:12px}summary{cursor:pointer;color:var(--orange)}label{display:block;margin:0 0 8px}input{display:block;min-height:44px;width:7em;border:1px solid var(--edge);border-radius:8px;padding:5px 8px;margin-top:4px;background:#101521;color:var(--white);font:inherit}.shade{animation:wash .75s ease-out both}.boundary{animation:draw .4s ease-out both}.probe{animation:pop .28s ease-out both;transform-box:fill-box;transform-origin:center}@keyframes wash{from{opacity:0}to{opacity:1}}@keyframes draw{from{opacity:0}to{opacity:1}}@keyframes pop{from{transform:scale(.3)}to{transform:scale(1)}}@media(max-width:680px){.layout{grid-template-columns:1fr}svg{max-height:265px}.flow{font-size:.79rem}}@media(prefers-reduced-motion:reduce){*{animation:none!important}}
 .catalog{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:18px 0}.catalog button{cursor:pointer;font:inherit;min-height:44px;border:1px solid var(--edge);background:#232c41;color:var(--white);border-radius:10px;padding:7px 10px}.catalog button[aria-current],.choices button[aria-pressed=true]{border-color:var(--mint);color:var(--mint)}.outcome{padding:10px 12px;border-radius:10px;margin-top:12px;border:1px solid var(--edge);background:#121827}.outcome p{margin:3px 0}.outcome.good strong{color:var(--mint)}.outcome.bad strong{color:var(--red)}.compare,.notebook ul{padding-left:1.2em}.compare li,.notebook li{margin-bottom:.6em}.flow{grid-template-columns:repeat(4,1fr)}
-</style></head><body><main><header><a style="color:var(--mint);display:inline-block;padding:10px 0" href="../index.html">← Về thư viện</a><div class="tag">Phòng thí nghiệm Toán · Toán 10</div><h1 id="lesson-title">Bất phương trình hai ẩn</h1><p>Thử từng cách và xem vì sao cách đó hiệu quả.</p></header>
+#transfer fieldset{border:0;margin:0 0 8px;padding:0}#transfer input[type=radio]{display:inline-block;width:auto;min-height:0;margin-right:4px}#transfer-result:empty{margin:0}</style></head><body><main><header><a style="color:var(--mint);display:inline-block;padding:10px 0" href="../index.html">← Về thư viện</a><div class="tag">Phòng thí nghiệm Toán · Toán 10</div><h1 id="lesson-title">Bất phương trình hai ẩn</h1><p>Thử từng cách và xem vì sao cách đó hiệu quả.</p></header>
 <nav class="catalog" id="catalog" aria-label="Danh sách bài toán"></nav><ol class="flow" aria-label="Các bước"><li>Dựng biên</li><li>Chọn điểm thử</li><li>Chọn phía</li><li>Xét dấu bằng</li></ol>
 <div class="layout"><section class="graph" aria-label="Đồ thị"><p class="eq" id="eq"></p><svg id="svg" viewBox="0 0 380 356" role="img" aria-label="Mặt phẳng tọa độ"></svg><p class="legend" id="legend"></p></section><section class="controls" id="controls" aria-label="Bài tương tác"></section></div>
 </main><script src="../assets/catalog.js"></script><script>
@@ -12,11 +12,16 @@ const D=[
 {a:2,b:1,c:4,op:'>',p:[[0,0],[3,3],[1,2]],cheap:[[0,4],[2,0]],extra:[[1,2],[3,-2]],wrong:[[0,4],[4,0]],bad:'Tại (4; 0), vế trái bằng 8, không phải 4.'},
 {a:1,b:-2,c:0,op:'≥',p:[[0,0],[2,0],[0,2]],cheap:[[0,0],[2,1]],extra:[[4,2],[6,3]],wrong:[[0,0],[0,0]],bad:'Hai giao điểm với trục trùng nhau ở gốc O. Một điểm không đủ xác định đường thẳng.'}
 ];
+const TRANSFER=[
+ {a:1,b:1,c:3,op:'<',p:[2,1]},
+ {a:2,b:1,c:5,op:'>',p:[2,0]},
+ {a:1,b:-2,c:0,op:'≥',p:[-2,-1]}
+];
 const ids=['biên','điểm thử','phía cần tô','dấu bằng'];
 const cues=['Thay tọa độ của hai điểm phân biệt vào phương trình đường biên.','Chọn một điểm không nằm trên đường biên; ưu tiên số dễ tính.','Thay điểm thử vào bất phương trình. Đúng thì tô phía chứa điểm; sai thì tô phía kia.','Kiểm tra dấu bằng: ≤ hoặc ≥ thì lấy biên; < hoặc > thì bỏ biên.'];
 const get=id=>document.getElementById(id),all=s=>document.querySelectorAll(s),lhs=(d,[x,y])=>d.a*x+d.b*y;
-const fits=(d,p)=>d.op==='>'?lhs(d,p)>d.c:d.op==='≥'?lhs(d,p)>=d.c:lhs(d,p)<=d.c;
-const inc=d=>d.op!=='>';
+const fits=(d,p)=>d.op==='<'?lhs(d,p)<d.c:d.op==='>'?lhs(d,p)>d.c:d.op==='≥'?lhs(d,p)>=d.c:lhs(d,p)<=d.c;
+const inc=d=>d.op==='≤'||d.op==='≥';
 const expr=d=>(d.a===1?'x':d.a+'x')+(d.b<0?' − 2y':' + y');
 const eq=d=>expr(d)+' '+d.op+' '+d.c;
 const xy=p=>'('+p.join('; ')+')';
@@ -76,6 +81,19 @@ function notes(){
  }).join('');
  return rows?'<details class="notebook"><summary>Chỗ em từng vướng</summary><ul>'+rows+'</ul><p class="hint">'+(saved?'Chỉ lưu trên trình duyệt này.':'Chỉ giữ trong lần mở này.')+'</p></details>':'';
 }
+function transfer(){
+ const t=TRANSFER[q];
+ return '<section class="outcome"><h2>Bài mới: tự kiểm</h2><p>Với <strong>'+eq(t).replace('&','&amp;').replace('<','&lt;')+'</strong>, điểm P'+xy(t.p)+' có thuộc miền nghiệm không?</p><form id="transfer"><label>Giá trị vế trái tại P<input required name="value" type="number" step="1"></label><fieldset><legend>P có thuộc miền nghiệm?</legend><label><input required type="radio" name="belongs" value="yes"> Có</label><label><input type="radio" name="belongs" value="no"> Không</label></fieldset><div class="test"><button type="submit">Kiểm tra bài mới</button></div></form><p id="transfer-result" role="status"></p></section>';
+}
+function checkTransfer(event){
+ event.preventDefault();
+ const t=TRANSFER[q], f=new FormData(event.currentTarget), v=get('transfer-result'), value=lhs(t,t.p);
+ const valueOk=Number(f.get('value'))===value, belongsOk=(f.get('belongs')==='yes')===fits(t,t.p);
+ v.className=valueOk&&belongsOk?'success':'feedback';
+ if(!valueOk){v.textContent='Chưa đúng vế trái. Thay hoành độ cho x và tung độ cho y, rồi kiểm lại dấu.';return}
+ if(!belongsOk){v.textContent=value===t.c?'Vế trái đúng. Điểm nằm trên biên; xem dấu có nhận trường hợp bằng không.':'Vế trái đúng. Kiểm xem '+value+' '+t.op+' '+t.c+' có đúng không.';return}
+ v.textContent='Đúng: '+formula(t,t.p)+' = '+value+'. Vì '+value+' '+t.op+' '+t.c+' là '+(fits(t,t.p)?'đúng, P thuộc':'sai, P không thuộc')+' miền nghiệm.';
+}
 const item=(id,text)=>'<button type="button" id="'+id+'">'+text+'</button>';
 function draw(focus=false){
  const d=data();
@@ -86,8 +104,8 @@ function draw(focus=false){
  all('.flow li').forEach((x,i)=>i===step?x.setAttribute('aria-current','step'):x.removeAttribute('aria-current'));
  get('catalog').innerHTML=D.map((v,i)=>'<button type="button" data-problem="'+i+'"'+(i===q?' aria-current="true"':'')+'>'+eq(v)+'</button>').join('');
  all('[data-problem]').forEach(e=>e.onclick=()=>reset(Number(e.dataset.problem)));
- const titles=['Dựng biên bằng cách nào?','Dùng điểm nào để thử?','Tô phía nào?','Có lấy các điểm trên biên không?','Tự kiểm bằng một điểm mới'];
- const prompts=['Tìm hai điểm phân biệt thỏa '+expr(d)+' = '+d.c+'.','Chọn một điểm để phân biệt hai nửa mặt phẳng.',step===2?'Điểm thử là P'+xy(tested())+'. Thay tọa độ rồi tự quyết định.':'','Xét trường hợp vế trái bằng '+d.c+'.','Đoán trước rồi chọn điểm để kiểm tra.'];
+ const titles=['Dựng biên bằng cách nào?','Dùng điểm nào để thử?','Tô phía nào?','Có lấy các điểm trên biên không?','Kiểm tra điểm trên hình'];
+ const prompts=['Tìm hai điểm phân biệt thỏa '+expr(d)+' = '+d.c+'.','Chọn một điểm để phân biệt hai nửa mặt phẳng.',step===2?'Điểm thử là P'+xy(tested())+'. Thay tọa độ rồi tự quyết định.':'','Xét trường hợp vế trái bằng '+d.c+'.','Chạm vào hình hoặc chọn tọa độ để khám phá.'];
  let body='<p class="count">'+(step===4?'Đã tìm được miền nghiệm':'Bước '+(step+1)+' / 4')+'</p><h2 id="title" tabindex="-1">'+titles[step]+'</h2><p>'+prompts[step]+'</p>';
  if(step<4){const os=options(),o=choice===null?null:os[choice];
    body+='<div class="choices">'+os.map((a,i)=>'<button type="button" data-choice="'+i+'" aria-pressed="'+(i===choice)+'">'+a.name+'</button>').join('')+'</div>';
@@ -95,7 +113,7 @@ function draw(focus=false){
    if(compare)body+='<ul class="compare">'+os.map(a=>'<li><b>'+a.name+'</b><br>'+a.tag+'. '+a.why+'</li>').join('')+'</ul>';
    }else if(visited.length)body+='<p class="hint">Đã thử '+visited.length+'/'+os.length+' phương án ở bước này.</p>';
  }else{
-   body+='<div class="test">'+d.p.map((p,i)=>'<button type="button" data-probe="'+i+'">'+xy(p)+'</button>').join('')+'</div><p id="observation" aria-live="polite"></p><p class="hint">Không nhìn lại, thử nói: Tại sao điểm này thuộc hoặc không thuộc miền nghiệm?</p><div class="actions">'+item('similar','Luyện bài tương tự')+'</div>';
+   body+='<div class="test">'+d.p.map((p,i)=>'<button type="button" data-probe="'+i+'">'+xy(p)+'</button>').join('')+'</div><p id="observation" aria-live="polite"></p><p class="hint">Không nhìn lại, thử nói: Tại sao điểm này thuộc hoặc không thuộc miền nghiệm?</p><div class="actions">'+item('similar','Luyện bài tương tự')+'</div>'+transfer();
  }
  if(step>0)body+='<div class="actions">'+item('back','Quay lại bước trước')+'</div>';
  body+=notes();get('controls').innerHTML=body;
@@ -105,6 +123,7 @@ function draw(focus=false){
  bind('next',next);bind('back',back);bind('retry',retry);
  bind('compare',()=>{compare=!compare;draw();get('compare')?.focus()});
  bind('similar',()=>reset((q+1)%D.length));
+ if(step===4)get('transfer').onsubmit=checkTransfer;
  paint();if(step===4)observe();if(focus)get('title').focus();
 }
 function select(i){if(step===4)return;const o=options()[i];if(!o)return;choice=i;compare=false;if(!visited.includes(i))visited.push(i);record(o);draw();get('retry')?.focus()}

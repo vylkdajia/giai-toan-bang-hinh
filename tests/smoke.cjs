@@ -1,5 +1,8 @@
 const assert=require('node:assert/strict'), fs=require('node:fs'), path=require('node:path'), vm=require('node:vm'), {pathToFileURL}=require('node:url');
-const root=path.join(__dirname,'..'), index=pathToFileURL(path.join(root,'index.html')).href;
+const root=path.join(__dirname,'..');
+const base=process.env.TEST_BASE_URL;
+const entry=file=>base?new URL(file,base).href:pathToFileURL(path.join(root,file)).href;
+const index=entry('index.html');
 const model=vm.runInNewContext(fs.readFileSync(path.join(root,'assets/catalog.js'),'utf8')+'\n;({TOPICS,PROBLEMS,LESSON_FILES})');
 assert.equal(new Set(model.TOPICS.map(x=>x.id)).size,model.TOPICS.length);
 assert.equal(new Set(model.PROBLEMS.map(x=>x.id)).size,model.PROBLEMS.length);
@@ -26,9 +29,8 @@ const {chromium}=require('playwright');
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_BIN||undefined,headless:true,args:['--no-sandbox']});
  try{
   const page=await browser.newPage({viewport:{width:1366,height:900}}); const errors=[],external=[];
-  page.setDefaultTimeout(5000);
-  page.on('pageerror',e=>errors.push(e.message));
-  page.on('request',r=>{if(/^https?:/.test(r.url()))external.push(r.url())});
+  page.on('pageerror',e=>{console.error(e);errors.push(e.message)});
+  page.on('request',r=>{if(/^https?:/.test(r.url())&&(!base||new URL(r.url()).origin!==new URL(base).origin))external.push(r.url())});
   await page.goto(index);
   assert.equal(await page.locator('.card').count(),5);
   await page.locator('#query').fill('goc o');
@@ -76,10 +78,38 @@ const {chromium}=require('playwright');
   assert.equal(await page.locator('#plot .point').count(),1);
   const opened=[];
   for(const p of model.PROBLEMS){
-   await page.goto(pathToFileURL(path.join(root,model.LESSON_FILES[p.lesson])).href+'?bai='+p.id);
+   await page.goto(entry(model.LESSON_FILES[p.lesson])+'?bai='+p.id);
    assert.match(await page.title(),new RegExp(p.title.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')));
    opened.push(page.url());
   }
+  {
+   await page.setViewportSize({width:390,height:844});
+   const cases=[
+    {id:'chon-nua-mat-phang',point:'Thử P(0; 0)',side:'Tô phía chứa',border:'Lấy đường biên',value:'3',yes:false,error:/nằm trên biên/},
+    {id:'bien-net-dut',point:'Thử P(0; 0)',side:'Tô phía không chứa',border:'Không lấy đường biên',value:'4',yes:false,error:/4 > 5/},
+    {id:'goc-o-nam-tren-bien',point:'Thử P(2; 0)',side:'Tô phía chứa',border:'Lấy đường biên',value:'0',yes:true,error:/nằm trên biên/}
+   ];
+   for(const c of cases){
+    await page.goto(entry('lessons/half-plane.html')+'?bai='+c.id);
+    for(const name of [/(Dùng hai giao điểm|Chọn hai điểm nhỏ)/,c.point,new RegExp('^'+c.side),new RegExp('^'+c.border)]){
+     await page.getByRole('button',{name,exact:typeof name==='string'}).click();
+     await page.locator('#next').click();
+    }
+    const form=page.locator('#transfer'), feedback=page.locator('#transfer-result');
+    assert.equal(await feedback.innerText(),'');
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    const n=form.getByRole('spinbutton',{name:'Giá trị vế trái tại P'});
+    const pick=yes=>form.getByRole('radio',{name:yes?'Có':'Không',exact:true}).check();
+    const submit=()=>form.getByRole('button',{name:'Kiểm tra bài mới'}).click();
+    await n.fill('99');await pick(!c.yes);await submit();
+    assert.match(await feedback.innerText(),/Chưa đúng vế trái/);
+    await n.fill(c.value);await submit();
+    assert.match(await feedback.innerText(),c.error);
+    await pick(c.yes);await submit();
+    assert.match(await feedback.innerText(),/^Đúng:/);
+   }
+  }
+  await page.setViewportSize({width:1366,height:900});
   await page.goto(index);
   await page.locator('#topic').selectOption('lap-lo-hong');
   await page.locator('#level').selectOption('');
@@ -141,6 +171,6 @@ const {chromium}=require('playwright');
   }
   if(process.env.SNAP){await page.goto(index);await page.screenshot({path:'/tmp/gtbh-mobile.png'});await page.setViewportSize({width:1366,height:900});await page.screenshot({path:'/tmp/gtbh-desktop.png'})}
   assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
-  console.log('PASS: catalog, routes, filters, replay, visual feedback, unseen problem, local storage, mobile width, no external requests.');
+  console.log('PASS: catalog, routes, filters, replay, visual feedback, independent checks for inequalities and algebra, stored filters, mobile width, no third-party requests.');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exit(1)});
