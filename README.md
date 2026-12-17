@@ -1,12 +1,13 @@
 # Giải Toán bằng hình · v0.1
 
-Bản đầu cho Toán 10: 4 bài ở 2 chủ đề. Không cần tài khoản, máy chủ xử lý dữ liệu hay dịch vụ AI. Bài bất phương trình có sổ lỗi lưu trên trình duyệt nếu nơi mở trang cho phép. Đáp án từ việc bấm lựa chọn **không** được xem là đã thành thạo.
+Bản ổn định cho Toán 10 có 4 bài ở 2 chủ đề. Bản thử này bổ sung một bài luyện nền đại số. Không cần tài khoản, máy chủ xử lý dữ liệu hay dịch vụ AI. Bài bất phương trình có sổ lỗi lưu trên trình duyệt nếu nơi mở trang cho phép. Đáp án từ việc bấm lựa chọn **không** được xem là đã thành thạo.
 
 ## Mở bản thử
-Giải nén toàn bộ gói, giữ nguyên cấu trúc thư mục rồi mở `index.html` bằng trình duyệt trên máy tính. Có thể phục vụ thư mục này bằng một máy chủ tĩnh để thử trên điện thoại. Không cần cài thư viện để dùng website. Bản này chưa được đăng công khai.
+Giải nén toàn bộ gói, giữ nguyên cấu trúc thư mục rồi mở `index.html` bằng trình duyệt trên máy tính. Có thể phục vụ thư mục này bằng một máy chủ tĩnh để thử trên điện thoại. Không cần cài thư viện để dùng website. Bản ổn định chạy tại [GitHub Pages](https://vylkdajia.github.io/giai-toan-bang-hinh/). Bản thử này có thêm bài “Khi tử là tổng” trong chủ đề “Lấp lỗ hổng · Đại số”.
 
-Thử hai tình huống:
+Thử ba tình huống:
 - **Khi gốc O nằm trên biên:** chọn biên sai, thử điểm O, rồi đổi điểm và so sánh hai nửa mặt phẳng. Đây là trường hợp mẹo dùng gốc tọa độ không áp dụng.
+- **Khi tử là tổng:** lọc “Lấp lỗ hổng · Đại số”, thử gạch 6 ở cả hai tử, so sánh hai cách đúng rồi tự nhập hệ số ở bài mới.
 - **Tìm đáy của parabol:** thử lấy 7, quan sát phản ví dụ, chọn một trong hai cách đúng, rồi tự nhập hai tọa độ cho bài mới.
 
 ## Quy trình phát triển và thêm bài
