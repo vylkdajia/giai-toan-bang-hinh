@@ -32,14 +32,14 @@ const {chromium}=require('playwright');
   page.on('pageerror',e=>{console.error(e);errors.push(e.message)});
   page.on('request',r=>{if(/^https?:/.test(r.url())&&(!base||new URL(r.url()).origin!==new URL(base).origin))external.push(r.url())});
   await page.goto(index);
-  assert.equal(await page.locator('.card').count(),13);
+  assert.equal(await page.locator('.card').count(),model.PROBLEMS.length);
   await page.locator('#query').fill('goc o');
   assert.equal(await page.locator('.card').count(),1);
   await page.locator('#topic').selectOption('ham-so');
   assert.equal(await page.locator('.card').count(),0);
   await page.getByRole('button',{name:'Xóa bộ lọc'}).click();
   await page.locator('#level').selectOption('Vận dụng');
-  assert.equal(await page.locator('.card').count(),6);
+  assert.equal(await page.locator('.card').count(),model.PROBLEMS.filter(p=>p.level==='Vận dụng').length);
   await page.getByRole('link',{name:/Khi gốc O/}).click();
   await page.getByRole('heading',{name:'Khi gốc O nằm trên biên',exact:true}).waitFor();
   await page.getByRole('button',{name:/Dựng biên từ/}).click();
@@ -60,7 +60,7 @@ const {chromium}=require('playwright');
   await page.getByRole('button',{name:/quay lại bước trước/i}).click();
   await page.getByRole('heading',{name:'Tô phía nào?'}).waitFor();
   await page.getByRole('link',{name:/Về thư viện/}).click();
-  assert.equal(await page.locator('.card').count(),6);
+  assert.equal(await page.locator('.card').count(),model.PROBLEMS.filter(p=>p.level==='Vận dụng').length);
   await page.getByRole('link',{name:/Tìm đáy của parabol/}).click();
   await page.getByRole('button',{name:/Lấy 7/}).click();
   assert.match(await page.locator('.feedback').innerText(),/Nhầm tung độ gốc/);
@@ -83,6 +83,129 @@ const {chromium}=require('playwright');
    opened.push(page.url());
   }
   {
+   await page.setViewportSize({width:390,height:844});
+   await page.goto(entry('lessons/variance.html'));
+   const pick=async i=>page.locator('.choices button').nth(i).click();
+   const advance=async()=>page.locator('#next').click();
+   await pick(1);
+   assert.ok(await page.locator('#next').isHidden());
+   for(const [step,answer] of [0,0,1,1,2,1,0].entries()){
+    if(step===1){
+     await page.locator('#tools button').nth(2).press('Enter');
+     assert.match(await page.locator('#caption').textContent(),/lượt 3/);
+    }
+    if(step===4){
+     assert.equal(await page.locator('#plot rect').count(),0);
+     await page.locator('#mode').click();
+     assert.equal(await page.locator('#plot rect').count(),17);
+    }
+    await pick(answer);
+    if(step===5)assert.equal(await page.locator('mfrac').count(),2);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    await advance();
+   }
+   for(const tag of ['mfrac','msup','msub','munderover','mover']){
+    assert.ok(await page.locator('#math '+tag).first().isVisible());
+   }
+   await page.locator('mover mi').click();
+   assert.equal(await page.locator('#tools [aria-pressed=true]').textContent(),'Trung bình');
+   await page.locator('#back').click();
+   await advance();
+   await advance();
+   const inputs=page.locator('#task input');
+   for(const [i,n] of [4,9,1,1,9,20].entries())await inputs.nth(i).fill(String(n));
+   await page.locator('form button').click();
+   assert.match(await page.locator('#feedback').textContent(),/Chia tổng/);
+   await inputs.last().fill('5');
+   await page.locator('form button').click();
+   await pick(1);
+   assert.ok(await page.locator('#next').isHidden());
+   await pick(0);
+   assert.match(await page.locator('#feedback').textContent(),/bằng 4/);
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+   await page.locator('#continue').click();
+   await page.setViewportSize({width:320,height:800});
+   await page.getByRole('button',{name:'Chọn nhóm 5 quả'}).click();
+   assert.equal(await page.locator('#rounds .lit').count(),3);
+   await pick(1);
+   assert.ok(await page.locator('#next').isHidden());
+   for(const [stage,correct] of [0,1,1,1].entries()){
+    if(stage===3){
+     assert.equal(await page.locator('#groups .lit i').count(),8);
+     await page.locator('#back').click();
+     await advance();
+    }
+    await pick(correct);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    await advance();
+   }
+   for(const [i,v] of ['4','4','4','4,5'].entries())await inputs.nth(i).fill(v);
+   await page.locator('form button').click();
+   assert.match(await page.locator('#feedback').textContent(),/hai lượt/);
+   await inputs.nth(2).fill('8');
+   await page.locator('form button').click();
+   assert.match(await page.locator('#math').textContent(),/4,5/);
+   await page.locator('#continue').click();
+   assert.ok(await page.locator('#controls').isHidden());
+   await pick(0);
+   assert.match(await page.locator('#math').textContent(),/0,4$/);
+   await page.locator('#amount').press('End');
+   assert.match(await page.locator('#plot').getAttribute('aria-label'),/8, 9, 9, 9, 10/);
+   await page.locator('#restore').click();
+   await pick(1);
+   assert.ok(await page.locator('#next').isHidden());
+   await pick(0);
+   await advance();
+   await pick(2);
+   assert.equal(await page.locator('#plot rect').count(),8);
+   await page.locator('#amount').press('End');
+   assert.equal(await page.locator('#plot rect').count(),32);
+   assert.match(await page.locator('#math').textContent(),/6,4$/);
+   await page.locator('#back').click();
+   await advance();
+   assert.equal(await page.locator('#amount').inputValue(),'4');
+   await page.locator('#restore').click();
+   await pick(1);
+   await advance();
+   for(const [i,v] of ['5','8/3','3','4/3'].entries())await inputs.nth(i).fill(v);
+   await page.locator('form button').click();
+   assert.ok(await page.locator('#next').isHidden());
+   await inputs.last().fill('2/3');
+   await page.locator('form button').click();
+   assert.ok(await page.locator('#next').isVisible());
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+   await page.locator('#continue').click();
+   const team=async(id,row)=>{
+    for(const [j,v] of row.entries())await page.locator('#scores input[data-team="'+id+'"]').nth(j).fill(String(v));
+   };
+   await advance();
+   assert.match(await page.locator('#feedback').textContent(),/số nguyên/);
+   await team(0,[4,5,5,5,6]);
+   await team(1,[2,5,5,5,8]);
+   await advance();
+   assert.match(await page.locator('#feedback').textContent(),/không thể/);
+   await team(1,[3,4,5,6,7]);
+   await advance();await advance();
+   await advance();
+   assert.match(await page.locator('#feedback').textContent(),/ít hơn/);
+   await team(2,[1,3,5,7,9]);
+   await advance();await advance();
+   await page.locator('#back').click();
+   assert.equal(await page.locator('[data-team="2"]').last().inputValue(),'9');
+   await team(2,[2,3,4,6,10]);
+   await advance();await advance();
+   await inputs.first().fill('2');
+   await inputs.last().fill('8');
+   await advance();
+   assert.ok(await page.locator('#review').isHidden());
+   await page.locator('textarea').fill('Tổng vẫn là 25, tổng diện tích tăng từ 10 lên 40 và số lượt không đổi.');
+   await advance();
+   assert.ok(await page.locator('#review').isVisible());
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+   await inputs.last().fill('7');
+   assert.ok(await page.locator('#review').isHidden());
+   await page.goto(entry('lessons/statistics.html')+'?bai=phuong-sai-tan-so');
+   await page.waitForURL('**/frequency.html?bai=phuong-sai-tan-so');
    await page.setViewportSize({width:390,height:844});
    const cases=[
     {id:'chon-nua-mat-phang',point:'Thử P(0; 0)',side:'Tô phía chứa',border:'Lấy đường biên',value:'3',yes:false,error:/nằm trên biên/},

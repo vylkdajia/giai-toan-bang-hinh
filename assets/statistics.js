@@ -1,4 +1,8 @@
 'use strict';
+const moved = new URLSearchParams(location.search).get('bai');
+if (moved === 'so-sanh-phuong-sai' || moved === 'phuong-sai-tan-so') {
+  location.replace('../' + lessonLink(PROBLEMS.find(p=>p.id===moved)) + location.hash);
+}
 const byId = id => document.getElementById(id);
 const lessons = {
   'quy-tron-thap-phan': {
@@ -59,15 +63,6 @@ const lessons = {
       'A có phương sai (1 + 0 + 1)/3 = 2/3. B có phương sai (9 + 0 + 9)/3 = 6.'],
     dots: [[3, 4, 5], [1, 4, 7]],
   },
-  'phuong-sai-tan-so': {
-    question: 'Giá trị 2 xuất hiện 2 lần, 4 xuất hiện 3 lần, 6 xuất hiện 1 lần. Tìm phương sai.',
-    options: [['8/3', 'Kết quả này ứng với mẫu chỉ có một số 2, một số 4 và một số 6.'],
-      ['17/9'], ['46/3', 'Đây là trung bình các bình phương. Em còn phải trừ bình phương của trung bình.']],
-    steps: ['Viết đầy đủ mẫu 2; 2; 4; 4; 4; 6. Mẫu có 6 quan sát.',
-      'Trung bình là (2·2 + 3·4 + 1·6)/6 = 11/3. Trung bình các bình phương là (2·4 + 3·16 + 1·36)/6 = 46/3.',
-      'Phương sai là 46/3 − (11/3)² = 17/9.'],
-    frequencies: [[2, 2], [4, 3], [6, 1]],
-  },
 };
 
 const practice = {
@@ -78,7 +73,6 @@ const practice = {
   'tim-x-tu-phuong-sai': ['Mẫu 3; 5; x cũng có phương sai 8/3. Tìm hai giá trị x và ngăn cách bằng dấu chấm phẩy.', [1, 7], 'Hai nghiệm cách đều trung điểm 4, mỗi nghiệm cách 3 đơn vị.'],
   'tim-x-co-dieu-kien': ['Mẫu 3; 5; x có phương sai 8/3 và x < 4. Tìm x.', 1, 'Hai nghiệm cách đều 4, chỉ giữ nghiệm bên trái 4.'],
   'so-sanh-phuong-sai': ['A gồm 2; 4; 6. B gồm 3; 4; 5. Mẫu nào có phương sai lớn hơn? Nhập A hoặc B.', 'A', 'So sánh độ xa của các giá trị đến trung bình 4.'],
-  'phuong-sai-tan-so': ['Giá trị 1 xuất hiện hai lần, 3 xuất hiện hai lần. Tính phương sai.', 1, 'Viết mẫu 1; 1; 3; 3 rồi tính các độ lệch so với 2.'],
 };
 
 function readNumber(input) {
@@ -231,40 +225,7 @@ function dotPlots(samples) {
   for (let value = 1; value <= 7; value++) label(position(value), 189, value);
 }
 
-function frequencyPlot(frequencies) {
-  describe('Từ tần số đến số quan sát', 'Bấm từng giá trị để hiện các chấm tương ứng với số lần xuất hiện.');
-  const revealed = new Set();
-  function draw() {
-    drawing.replaceChildren();
-    line(35, 155, 325, 155);
-    frequencies.forEach(([value, count], index) => {
-      const x = 75 + index * 105;
-      label(x, 181, value);
-      if (revealed.has(value)) for (let i = 0; i < count; i++) point(x, 135 - i * 30);
-    });
-    const count = frequencies.reduce((sum, [value, frequency]) => sum + (revealed.has(value) ? frequency : 0), 0);
-    byId('visual-description').textContent = 'Đã hiện ' + count + ' quan sát.';
-    readout.textContent = byId('visual-description').textContent;
-  }
-  const buttons = element('div', byId('tools'), '');
-  buttons.className = 'lesson-actions';
-  const readout = element('p', byId('tools'), '');
-  readout.setAttribute('role', 'status');
-  frequencies.forEach(([value, count]) => {
-    const button = element('button', buttons, value + ' · ' + count + ' lần');
-    button.setAttribute('aria-pressed', 'false');
-    button.onclick = () => {
-      if (revealed.has(value)) revealed.delete(value);
-      else revealed.add(value);
-      button.setAttribute('aria-pressed', String(revealed.has(value)));
-      draw();
-    };
-  });
-  draw();
-}
-
 if (lesson.axis) rounding(lesson.axis);
 else if (lesson.formula) formula(lesson.formula);
 else if (lesson.graph) varianceGraph(lesson.restricted);
 else if (lesson.dots) dotPlots(lesson.dots);
-else frequencyPlot(lesson.frequencies);
