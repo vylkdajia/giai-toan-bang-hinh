@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Em tự thiết kế dữ liệu · Giải Toán bằng hình</title>
+<link rel="stylesheet" href="../assets/menu.css">
+<link rel="stylesheet" href="../assets/lesson.css">
+<link rel="stylesheet" href="../assets/variance.css">
+<header class="shell mast"><a class="brand" href="../index.html#library">← Về thư viện</a><span class="edition">Toán 10 · Phương sai</span></header>
+<main class="shell lesson">
+  <p class="eyebrow">BÀI 05 &nbsp; / &nbsp; PHƯƠNG SAI</p>
+  <h1>Em tự thiết kế dữ liệu</h1>
+  <p id="story">Mỗi đội ném bóng 5 lượt, mỗi lượt 10 quả. Em quyết định số quả trúng từng lượt. Hãy tạo hai đội có cùng trung bình nhưng độ ổn định khác nhau.</p>
+  <div class="work">
+    <section class="board">
+      <div id="data">Kết quả từng lượt <span>Đích · Trung bình 5</span></div>
+      <div id="scores"></div>
+      <svg id="plot" role="img"></svg>
+      <p id="caption">Mỗi chấm là một lượt. Đọc số quả trúng trên trục ngang. Vạch vàng đánh dấu mốc cần đạt.</p>
+      <div id="math"></div>
+    </section>
+    <section class="board">
+      <progress max="3" value="1" aria-label="Tiến độ"></progress>
+      <h2 id="heading" tabindex="-1"></h2>
+      <form id="challenge">
+        <div id="task"></div>
+        <p id="feedback" role="status"></p>
+        <div class="lesson-actions">
+          <button id="back" type="button">← Quay lại</button>
+          <button id="next">Kiểm tra</button>
+        </div>
+      </form>
+      <div id="review" hidden>
+        <h3>Tự đối chiếu lời giải thích</h3>
+        <p id="reason"></p>
+        <p>Em đã chỉ ra vì sao trung bình giữ nguyên và vì sao phương sai gấp bốn chưa? Hãy chỉ vào hai bảng để giải thích cho một bạn khác.</p>
+        <a href="../index.html#library">Về thư viện →</a>
+      </div>
+    </section>
+  </div>
+</main>
+<script src="../assets/variance-math.js"></script>
+<script src="../assets/design.js"></script>
+</html>
