@@ -1,6 +1,6 @@
-# Giải Toán bằng hình · v0.1
+# Giải Toán bằng hình · v0.2
 
-Thư viện có 4 bài Toán 10 và 1 bài luyện nền đại số, chia thành 3 chủ đề. Không cần tài khoản, máy chủ xử lý dữ liệu hay dịch vụ AI. Bài bất phương trình có sổ lỗi lưu trên trình duyệt nếu nơi mở trang cho phép. Đáp án từ việc bấm lựa chọn **không** được xem là đã thành thạo.
+Thư viện có 12 bài Toán 10 và 1 bài luyện nền đại số, chia thành 5 chủ đề. Không cần tài khoản, máy chủ xử lý dữ liệu hay dịch vụ AI. Bài bất phương trình có sổ lỗi lưu trên trình duyệt nếu nơi mở trang cho phép. Đáp án từ việc bấm lựa chọn **không** được xem là đã thành thạo.
 
 ## Mở bản thử
 Giải nén toàn bộ gói, giữ nguyên cấu trúc thư mục rồi mở `index.html` bằng trình duyệt trên máy tính. Có thể phục vụ thư mục này bằng một máy chủ tĩnh để thử trên điện thoại. Không cần cài thư viện để dùng website. Bản ổn định chạy tại [GitHub Pages](https://vylkdajia.github.io/giai-toan-bang-hinh/). Bài “Khi tử là tổng” nằm trong chủ đề “Lấp lỗ hổng · Đại số”.
