@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Thống kê · Giải Toán bằng hình</title>
+<link rel="stylesheet" href="../assets/menu.css">
+<link rel="stylesheet" href="../assets/lesson.css">
+<style>
+  #visual text{fill:var(--text);font:16px system-ui}
+  #visual .accent{fill:var(--mint)}
+  #visual .warm{fill:var(--amber)}
+  #visual{margin-block:10px}
+  #choices button[aria-pressed="true"]{outline:2px solid var(--mint)}
+  #steps li{margin-block:8px;overflow-wrap:anywhere}
+  #tools input[type="range"]{display:block;width:100%}
+  #tools label{display:block;margin-block:10px}
+  .transfer{margin-top:14px}
+  .transfer input{max-width:100%;padding:8px}
+  #geo code{display:block;overflow-wrap:anywhere;margin-block:.5em}
+  [hidden]{display:none!important}
+</style>
+<header class="shell mast"><a class="brand" href="../index.html#library">← Về thư viện</a><span class="edition">Toán 10</span></header>
+<main class="shell lesson">
+  <h1 id="title"></h1>
+  <div class="work">
+    <section class="board">
+      <h2>Em dự đoán thế nào?</h2>
+      <p id="question"></p>
+      <div class="choices" id="choices"></div>
+      <p class="feedback" id="feedback" role="status" hidden></p>
+      <p><button id="hint" aria-expanded="false" aria-controls="figure">Xem hình gợi ý</button></p>
+      <details id="solution"><summary>Lời giải từng bước</summary><ol id="steps"></ol></details>
+      <details id="geo" hidden>
+        <summary>Thử trên GeoGebra Classic</summary>
+        <p>Nhập lần lượt hai dòng sau. Tạo thanh trượt <var>k</var> nếu GeoGebra yêu cầu, rồi đặt <var>k</var> bằng 8/3.</p>
+        <code>y = 2/3 + 2/9*(x - 3)^2</code>
+        <code>y = k</code>
+        <p>Dùng công cụ Giao điểm để đọc hoành độ. Khi hạ <var>k</var> đến 2/3 rồi xuống thấp hơn, em quan sát được bao nhiêu giao điểm?</p>
+        <p><a href="https://www.geogebra.org/classic" target="_blank" rel="noopener noreferrer">Mở GeoGebra Classic</a></p>
+      </details>
+    </section>
+    <section class="board" id="figure" hidden>
+      <h2 id="figure-title"></h2>
+      <svg id="visual" viewBox="0 0 360 210" role="img" aria-labelledby="figure-title visual-description"><desc id="visual-description"></desc><g id="drawing"></g></svg>
+      <p id="caption"></p>
+      <div id="tools"></div>
+    </section>
+  </div>
+  <section class="board transfer">
+    <h2>Tự kiểm bằng bài mới</h2>
+    <form id="practice">
+      <label for="practice-answer" id="practice-question"></label>
+      <div class="lesson-actions">
+        <input id="practice-answer" type="text" autocomplete="off" required>
+        <button type="submit">Kiểm tra</button>
+      </div>
+      <p class="feedback" id="practice-feedback" role="status" hidden></p>
+    </form>
+  </section>
+</main>
+<script src="../assets/catalog.js"></script>
+<script src="../assets/statistics.js"></script>
+</html>
